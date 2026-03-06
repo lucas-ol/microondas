@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/1 - Presentation/">
+    <Project Path="src/Microondas.WebApp/Microondas.WebApp.csproj" Id="bb503445-45c9-41f0-bee9-ee0a3fa97455" />
+  </Folder>
+  <Folder Name="/2 - Application/">
+    <Project Path="src/Microondas.Application/Microondas.Application.csproj" Id="98051883-d4f3-4dc3-8bce-b6385f3df20e" />
+  </Folder>
+  <Folder Name="/3 - Domain/">
+    <Project Path="src/Microondas.Domain/Microondas.Domain.csproj" />
+  </Folder>
+  <Folder Name="/4 - Infrastructure/">
+    <Project Path="src/Microondas.Infrastructure/Microondas.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/5 - Tests/">
+    <Project Path="tests/Microondas.TestApplication/Microondas.TestApplication.csproj" Id="c3fa0619-233e-454c-91ae-4e3ca14d21a2" />
+  </Folder>
+</Solution>

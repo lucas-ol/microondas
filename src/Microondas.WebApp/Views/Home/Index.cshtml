@@ -1,0 +1,125 @@
+﻿@model Microondas.WebApp.Models.Microondas.MicrowaveViewModel;
+@{
+    ViewData["Title"] = "Micro-ondas Digital";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0"><i class="bi bi-microwave"></i> Micro-ondas Digital</h4>
+                </div>
+                
+                <div class="card-body p-4 bg-light">
+                    <div class="bg-black text-success p-3 rounded mb-4 font-monospace shadow-inner">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div id="tempoDisplay" class="fs-1 fw-bold">00:00</div>
+                            <div id="potenciaDisplay" class="fs-5">Potência: 10</div>
+                        </div>
+                        <div id="progressoDisplay" class="text-break fs-6" style="min-height: 24px;"></div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty((string)ViewBag.Mensagem))
+                    {
+                        <div class="alert alert-warning py-2 px-3 mb-4 fw-semibold text-center" role="alert">
+                            @ViewBag.Mensagem
+                        </div>
+                    }
+
+                    @using (Html.BeginForm("Microwave", "Home", FormMethod.Post, new { id = "formMicroondas" }))
+                    {
+                        <input type="hidden" id="campoFocado" value="tempo" />
+                        <input type="hidden" id="acaoBotao" name="acao" value="" />
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <label class="form-label fw-bold" for="inputTempo">Tempo (s):</label>
+                                <input type="number" class="form-control form-control-lg text-center" id="inputTempo" name="tempoInput" value="@Model.TempoInput" onfocus="setFoco('tempo')" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold" for="inputPotencia">Potência (1-10):</label>
+                                <input type="number" class="form-control form-control-lg text-center" id="inputPotencia" name="potenciaInput" value="@Model.PotenciaInput" onfocus="setFoco('potencia')" />
+                            </div>
+                        </div>
+
+                        <div class="px-3 mb-4">
+                            <div class="row g-2 mb-2 text-center">
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('1')">1</button></div>
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('2')">2</button></div>
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('3')">3</button></div>
+                            </div>
+                            <div class="row g-2 mb-2 text-center">
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('4')">4</button></div>
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('5')">5</button></div>
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('6')">6</button></div>
+                            </div>
+                            <div class="row g-2 mb-2 text-center">
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('7')">7</button></div>
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('8')">8</button></div>
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('9')">9</button></div>
+                            </div>
+                            <div class="row g-2 text-center justify-content-center">
+                                <div class="col-4"><button type="button" class="btn btn-outline-secondary w-100 fs-5 fw-bold py-2" onclick="digitar('0')">0</button></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-6">
+                                <button type="button" class="btn btn-danger w-100 fw-bold py-3 fs-6" onclick="enviarAcao('PausarCancelar')">Pausar / Cancelar</button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-success w-100 fw-bold py-3 fs-6 shadow-sm" onclick="enviarAcao('Iniciar')">Iniciar / +30s</button>
+                            </div>
+                        </div>
+
+                        @Html.ValidationMessageFor(m => m.TempoInput, "", new { @class = "text-danger" })
+
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setFoco(campo) {
+        document.getElementById('campoFocado').value = campo;
+    }
+
+    function digitar(numero) {
+        var campoAtual = document.getElementById('campoFocado').value;
+        var input = campoAtual === 'tempo' ? document.getElementById('inputTempo') : document.getElementById('inputPotencia');
+        input.value = input.value + numero;
+    }
+
+    function enviarAcao(acao) {
+        document.getElementById('acaoBotao').value = acao;
+        document.getElementById('formMicroondas').submit();
+    }
+
+    var emAquecimento = @((ViewBag.EmAquecimento != null && ViewBag.EmAquecimento) ? "true" : "false");
+    var pausado = @((ViewBag.Pausado != null && ViewBag.Pausado) ? "true" : "false");
+    var tempoRestante = @(ViewBag.TempoRestante ?? 0);
+    var potenciaAtual = @(ViewBag.PotenciaAtual ?? 10);
+    
+    if (emAquecimento && !pausado && tempoRestante > 0) {
+        var progresso = "";
+        var interval = setInterval(function () {
+            tempoRestante--;
+            
+            var pontos = ".".repeat(potenciaAtual);
+            progresso += pontos;
+            
+            document.getElementById('tempoDisplay').innerText = tempoRestante + "s";
+            document.getElementById('progressoDisplay').innerText = progresso;
+
+            if (tempoRestante <= 0) {
+                clearInterval(interval);
+                document.getElementById('progressoDisplay').innerText = progresso + " Aquecimento concluído";
+            }
+        }, 1000);
+    } else if (tempoRestante > 0) {
+         document.getElementById('tempoDisplay').innerText = tempoRestante + "s";
+    }
+</script>
